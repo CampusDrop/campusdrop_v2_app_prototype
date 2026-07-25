@@ -8,21 +8,21 @@ type ColorSet = Record<ColorKey, string>;
 type PreviewKey = "all" | "home" | "expedition" | "collection" | "auth" | "my";
 
 const defaultColors: ColorSet = {
-  brand: "#1E5F5D",
-  sub: "#DEEFEE",
+  brand: "#1E5F29",
+  sub: "#E2EEE4",
   accent: "#C67314",
-  text: "#162231",
-  background: "#F7F9FC",
-  danger: "#C84B40",
+  text: "#1E2620",
+  background: "#F4F2EA",
+  danger: "#F04452",
 };
 
 const colorFields: Array<{ key: ColorKey; label: string; token: string; description: string }> = [
-  { key: "brand", label: "브랜드 메인", token: "brand.main", description: "버튼, 내비게이션, 핵심 행동" },
-  { key: "sub", label: "브랜드 서브", token: "brand.sub", description: "선택 영역과 부드러운 배경" },
-  { key: "accent", label: "강조", token: "accent.special", description: "탐사 신호와 특별한 보상" },
-  { key: "text", label: "글자", token: "text.primary", description: "제목과 본문에 사용하는 기본 글자" },
-  { key: "background", label: "배경", token: "surface.canvas", description: "앱 화면의 기본 바탕" },
-  { key: "danger", label: "오류·금지", token: "feedback.danger", description: "오류, 경고, 위험 행동" },
+  { key: "brand", label: "핵심 행동", token: "action.primary", description: "주요 CTA, 링크, 진행 상태" },
+  { key: "sub", label: "약한 행동", token: "action.primaryWeak", description: "선택 영역과 아이콘 배경" },
+  { key: "accent", label: "특별 신호", token: "status.signal", description: "탐사 신호와 특별 보상 전용" },
+  { key: "text", label: "기본 글자", token: "text.primary", description: "제목, 금액, 본문에 사용하는 글자" },
+  { key: "background", label: "앱 배경", token: "surface.canvas", description: "흰 카드 뒤에 놓이는 기본 바탕" },
+  { key: "danger", label: "오류·금지", token: "status.danger", description: "오류, 금지, 즉시 확인할 상태" },
 ];
 
 function isHex(value: string) {
@@ -79,11 +79,11 @@ function bestOnColor(background: string) {
 function MiniNav({ active }: { active: "home" | "explore" | "my" }) {
   return (
     <nav className="design-mini-nav" aria-hidden="true">
-      <span data-active={active === "home"}>⌂<small>홈</small></span>
-      <span>◇<small>테마</small></span>
-      <span className="design-mini-nav-primary" data-active={active === "explore"}>⌖<small>탐험</small></span>
-      <span>♧<small>커뮤니티</small></span>
-      <span data-active={active === "my"}>●<small>MY</small></span>
+      <span data-active={active === "home"}><b>⌂</b><small>홈</small></span>
+      <span><b>◇</b><small>테마</small></span>
+      <span className="design-mini-nav-primary" data-active={active === "explore"}><b>⌖</b><small>탐험</small></span>
+      <span><b>♧</b><small>커뮤니티</small></span>
+      <span data-active={active === "my"}><b>●</b><small>MY</small></span>
     </nav>
   );
 }
@@ -101,7 +101,7 @@ function HomePreview() {
   return (
     <div className="design-screen design-home-preview">
       <div className="design-app-head"><strong>CampusDrop</strong><i>•••</i></div>
-      <section className="design-greeting"><div><small>안녕하세요 👋</small><h3>세종탐험가님</h3></div><span>🧭</span></section>
+      <section className="design-greeting"><div><h3><span>세종탐험가님</span><span>오늘도 떠나볼까요?</span></h3></div><span>🧭</span></section>
       <section className="design-level"><div><b>Lv.3 캠퍼스 탐험가</b><small>다음 레벨까지 360 XP</small></div><i><em /></i></section>
       <section className="design-explore-banner"><span>⌖</span><div><small>DAILY TREASURE · 0/3</small><b>캠퍼스에 보물상자가 나타났어요</b></div><strong>탐사하기 ›</strong></section>
       <div className="design-section-title"><div><small>TODAY</small><b>오늘 가능한 테마</b></div><span>전체 보기</span></div>
@@ -185,13 +185,14 @@ export function DesignLabScreen() {
 
   const previewStyle = useMemo(() => ({
     "--lab-brand": colors.brand,
-    "--lab-brand-deep": mixHex(colors.brand, "#061817", 0.42),
+    "--lab-brand-deep": mixHex(colors.brand, "#1E2620", 0.55),
     "--lab-sub": colors.sub,
     "--lab-accent": colors.accent,
     "--lab-text": colors.text,
     "--lab-muted": mixHex(colors.text, colors.background, 0.43),
     "--lab-background": colors.background,
-    "--lab-surface": mixHex(colors.background, "#FFFFFF", 0.72),
+    "--lab-surface": "#FFFDF8",
+    "--lab-surface-soft": mixHex(colors.background, "#FFFDF8", 0.55),
     "--lab-border": mixHex(colors.text, colors.background, 0.82),
     "--lab-danger": colors.danger,
     "--lab-on-brand": bestOnColor(colors.brand),
@@ -199,9 +200,9 @@ export function DesignLabScreen() {
   } as CSSProperties), [colors]);
 
   const contrastChecks = [
-    { label: "본문 / 배경", value: contrastRatio(colors.text, colors.background) },
-    { label: "브랜드 / 배경", value: contrastRatio(colors.brand, colors.background) },
-    { label: "강조 / 배경", value: contrastRatio(colors.accent, colors.background) },
+    { label: "본문 / 배경", value: contrastRatio(colors.text, colors.background), minimum: 4.5 },
+    { label: "밝은 글자 / 핵심 버튼", value: contrastRatio("#FFFDF8", colors.brand), minimum: 3 },
+    { label: "본문 / 종이 카드", value: contrastRatio(colors.text, "#FFFDF8"), minimum: 4.5 },
   ];
 
   function updateDraft(key: ColorKey, rawValue: string) {
@@ -218,12 +219,14 @@ export function DesignLabScreen() {
 
   async function copyTokens() {
     const tokenText = JSON.stringify({
-      "brand.main": colors.brand,
-      "brand.sub": colors.sub,
-      "accent.special": colors.accent,
-      "text.primary": colors.text,
       "surface.canvas": colors.background,
-      "feedback.danger": colors.danger,
+      "surface.card": "#FFFDF8",
+      "text.primary": colors.text,
+      "text.secondary": mixHex(colors.text, colors.background, 0.43),
+      "action.primary": colors.brand,
+      "action.primaryWeak": colors.sub,
+      "status.signal": colors.accent,
+      "status.danger": colors.danger,
     }, null, 2);
     await navigator.clipboard?.writeText(tokenText);
     setCopyStatus("토큰을 복사했어요");
@@ -232,7 +235,7 @@ export function DesignLabScreen() {
   return (
     <main className="design-lab-page">
       <header className="design-lab-header">
-        <div><span>CampusDrop · DESIGN LAB</span><h1>색상 토큰 미리보기</h1><p>입력한 색상은 이 페이지의 5개 미리보기에만 적용됩니다. 실제 서비스 화면과 저장된 토큰은 변경되지 않습니다.</p></div>
+        <div><span>CampusDrop · DESIGN LAB</span><h1>색상 토큰과 배치 미리보기</h1><p>중립색으로 화면의 구조를 만들고, 핵심 행동과 상태에만 색을 배치합니다. 입력한 값은 아래 미리보기에만 적용되며 실제 앱 토큰은 변경되지 않습니다.</p></div>
         <button className="design-return-button" onClick={() => router.push("/home")}>실제 앱으로 돌아가기 ↗</button>
       </header>
 
@@ -253,14 +256,20 @@ export function DesignLabScreen() {
           </div>
           <section className="design-contrast-panel">
             <div><small>ACCESSIBILITY</small><h3>색상 대비</h3></div>
-            {contrastChecks.map((check) => <p key={check.label}><span>{check.label}</span><b data-pass={check.value >= 4.5}>{check.value.toFixed(2)} : 1 · {check.value >= 4.5 ? "AA" : "확인 필요"}</b></p>)}
+            {contrastChecks.map((check) => <p key={check.label}><span>{check.label}</span><b data-pass={check.value >= check.minimum}>{check.value.toFixed(2)} : 1 · {check.value >= check.minimum ? "통과" : "확인 필요"}</b></p>)}
+          </section>
+          <section className="design-placement-panel">
+            <div><small>PLACEMENT RULES</small><h3>배치 원칙</h3></div>
+            <p><i style={{ background: "#FFFDF8" }} /><span><b>따뜻한 카드가 중심</b><small>콘텐츠와 정보 묶음</small></span></p>
+            <p><i style={{ background: colors.brand }} /><span><b>브랜드 그린은 행동에만</b><small>CTA, 링크, 진행 상태</small></span></p>
+            <p><i style={{ background: `linear-gradient(135deg, ${colors.accent} 0 50%, ${colors.danger} 50%)` }} /><span><b>상태색은 분리</b><small>보상 신호와 오류 전용</small></span></p>
           </section>
           <button className="design-copy-button" onClick={copyTokens}>토큰 JSON 복사</button>
           {copyStatus && <p className="design-copy-status" role="status">{copyStatus}</p>}
         </aside>
 
         <section className="design-preview-area">
-          <div className="design-preview-heading"><div><small>5 CORE SCREENS</small><h2>{selectedPreview === "all" ? "한 번에 비교하기" : `${visiblePreviews[0].title} 화면 확인하기`}</h2></div><p>버튼 위 글자색과 파생 음영은 입력 색상의 대비에 맞춰 미리보기 안에서 자동 계산됩니다.</p></div>
+          <div className="design-preview-heading"><div><small>5 CORE SCREENS</small><h2>{selectedPreview === "all" ? "한 번에 비교하기" : `${visiblePreviews[0].title} 화면 확인하기`}</h2></div><p>따뜻한 종이색과 또렷한 테두리로 화면을 묶고, 입력한 색은 핵심 행동과 의미 있는 상태에만 반영됩니다.</p></div>
           <div className="design-view-controls" role="tablist" aria-label="미리보기 화면 선택">
             <button type="button" role="tab" aria-selected={selectedPreview === "all"} onClick={() => setSelectedPreview("all")}>전체 보기</button>
             {previews.map((preview) => (

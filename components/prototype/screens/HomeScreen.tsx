@@ -17,7 +17,7 @@ export function HomeScreen() {
   const seasonComplete = hiddenArtifacts.every((artifact) => state.artifactIds.includes(artifact.id));
   return (
     <div className="screen home-screen">
-      <section className="home-greeting"><div><p>안녕하세요 👋</p><h1>{translate(state.language, "greeting")}</h1></div><button className="profile-chip" onClick={() => router.push("/my")}>🧭</button></section>
+      <section className="home-greeting"><div><h1><span>{state.nickname}{state.language === "ko" ? "님" : ""}</span><span>{translate(state.language, "greeting")}</span></h1></div><button className="profile-chip" onClick={() => router.push("/my")}>🧭</button></section>
       <section className="level-strip"><div><span>Lv.{state.level}</span><div><b>{state.nickname}</b><small>{state.completed ? "다음 레벨까지 1,320 XP" : "다음 레벨까지 360 XP"}</small></div></div><Progress value={state.xp} max={1600} /></section>
       <button className="daily-home-banner" onClick={() => router.push("/expeditions")}>
         <span className="daily-home-icon">⌖<i /></span>

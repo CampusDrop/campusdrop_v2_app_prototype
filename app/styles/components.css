@@ -1,11 +1,11 @@
-.progress { background: var(--color-brand-100); border-radius: var(--radius-pill); height: .45rem; overflow: hidden; width: 100%; }
-.progress > span { background: linear-gradient(90deg, var(--color-brand-500), var(--color-accent-special)); border-radius: inherit; display: block; height: 100%; transition: width .6s var(--ease-standard); }
-.tag { background: var(--color-brand-50); border-radius: var(--radius-pill); color: var(--color-text-muted); display: inline-flex; font-size: .65rem; font-style: normal; font-weight: 700; padding: .28rem .55rem; }
+.progress { background: var(--color-border); border-radius: var(--radius-pill); height: .45rem; overflow: hidden; width: 100%; }
+.progress > span { background: var(--color-action); border-radius: inherit; display: block; height: 100%; transition: width .6s var(--ease-standard); }
+.tag { background: var(--color-surface-soft); border-radius: var(--radius-pill); color: var(--color-text-muted); display: inline-flex; font-size: .65rem; font-style: normal; font-weight: 700; padding: .28rem .55rem; }
 .tag-brand { background: var(--color-brand-100); color: var(--color-brand-700); }
 .tag-mint { background: var(--color-success-soft); color: var(--color-success); }
 .filter-row, .wide-tabs { display: flex; gap: .45rem; overflow-x: auto; scrollbar-width: none; }
 .filter-row button { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-pill); flex: 0 0 auto; font-size: .78rem; padding: .6rem .9rem; }
-.filter-row button[data-active="true"] { background: var(--color-surface-dark); border-color: var(--color-surface-dark); color: var(--color-text-on-dark); }
+.filter-row button[data-active="true"] { background: var(--color-text); border-color: var(--color-text); color: var(--color-text-on-dark); }
 .wide-tabs { border-bottom: 1px solid var(--color-border); display: grid; grid-template-columns: repeat(3, 1fr); }
 .wide-tabs button { background: transparent; border-bottom: 2px solid transparent; color: var(--color-text-muted); font-size: .82rem; padding: .75rem .25rem; }
 .wide-tabs button[data-active="true"] { border-color: var(--color-brand-500); color: var(--color-text); font-weight: 700; }
@@ -20,7 +20,7 @@
 .menu-list { display: grid; gap: .2rem; }
 .menu-list button { align-items: center; background: var(--color-surface); border-radius: var(--radius-sm); display: flex; justify-content: space-between; padding: .9rem; text-align: left; }
 .theme-list, .expedition-list, .coupon-list, .completed-list { display: grid; gap: .85rem; }
-.theme-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); display: grid; overflow: hidden; text-align: left; width: 100%; }
+.theme-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); display: grid; overflow: hidden; text-align: left; width: 100%; }
 .theme-card.compact { flex: 0 0 17rem; width: 17rem; }
 .theme-art { align-items: center; background: var(--theme-color); display: flex; font-size: 3.5rem; height: 10rem; justify-content: center; position: relative; }
 .theme-art > i { background: color-mix(in srgb, var(--color-surface-dark) 78%, transparent); border-radius: var(--radius-pill); bottom: .7rem; color: var(--color-text-on-dark); font-size: .68rem; font-style: normal; left: .7rem; padding: .35rem .6rem; position: absolute; }
@@ -31,7 +31,7 @@
 .theme-copy > .theme-rating { align-items: center; color: var(--color-text-muted); font-size: .72rem; gap: .45rem; }
 .theme-rating > b { color: var(--color-brand-600); font-size: .8rem; }
 .theme-rating > span { border-left: 1px solid var(--color-border); padding-left: .45rem; }
-.expedition-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); display: grid; gap: .55rem; padding: 1rem; text-align: left; width: 100%; }
+.expedition-card { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg); display: grid; gap: .55rem; padding: 1rem; text-align: left; width: 100%; }
 .expedition-top { align-items: center; display: flex; justify-content: space-between; }
 .expedition-top > small, .expedition-card > p { color: var(--color-text-muted); font-size: .75rem; }
 .member-row { align-items: center; display: flex; margin-top: .25rem; }

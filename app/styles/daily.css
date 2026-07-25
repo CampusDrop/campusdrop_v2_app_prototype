@@ -1,9 +1,9 @@
 .daily-home-banner {
   align-items: center;
-  background: linear-gradient(135deg, var(--color-explore-surface-raised), var(--color-explore-surface));
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  color: var(--color-explore-text);
+  color: var(--color-text);
   display: grid;
   gap: .8rem;
   grid-template-columns: auto 1fr auto;
@@ -12,13 +12,12 @@
   width: 100%;
 }
 .daily-home-banner p { display: grid; gap: .22rem; }
-.daily-home-banner small { color: var(--color-explore-text-muted); font-size: .68rem; font-weight: 700; letter-spacing: .06em; }
+.daily-home-banner small { color: var(--color-action); font-size: .68rem; font-weight: 700; letter-spacing: .06em; }
 .daily-home-banner b { font-size: .9rem; line-height: 1.35; }
-.daily-home-banner strong { color: var(--color-explore-accent); font-size: .75rem; white-space: nowrap; }
+.daily-home-banner strong { color: var(--color-action); font-size: .75rem; white-space: nowrap; }
 .daily-home-icon {
   align-items: center;
-  background: rgb(255 255 255 / 10%);
-  border: 1px solid rgb(255 255 255 / 18%);
+  background: var(--color-action-soft);
   border-radius: 50%;
   display: flex;
   font-size: 1.3rem;
@@ -29,7 +28,7 @@
 }
 .daily-home-icon i {
   animation: daily-pulse 2s ease-out infinite;
-  border: 1px solid var(--color-explore-accent);
+  border: 1px solid var(--color-action);
   border-radius: 50%;
   inset: .3rem;
   position: absolute;
