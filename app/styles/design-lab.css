@@ -36,7 +36,15 @@
 .design-preview-area { min-width: 0; }
 .design-preview-heading { align-items: end; display: flex; justify-content: space-between; margin-bottom: 1rem; padding: .25rem; }
 .design-preview-heading p { color: #697687; font-size: .68rem; line-height: 1.4; max-width: 24rem; text-align: right; }
+.design-view-controls { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1rem; }
+.design-view-controls button { background: white; border: 1px solid #d8e0e8; border-radius: 999px; color: #5c6877; font-size: .68rem; font-weight: 750; padding: .58rem .8rem; transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease; }
+.design-view-controls button:hover { border-color: #1e5f5d; color: #1e5f5d; transform: translateY(-1px); }
+.design-view-controls button[aria-selected="true"] { background: #162231; border-color: #162231; color: white; }
+.design-view-controls button:focus-visible { outline: 3px solid rgb(198 115 20 / 30%); outline-offset: 2px; }
 .design-preview-grid { display: grid; gap: 1rem; grid-template-columns: repeat(3, minmax(16rem, 1fr)); }
+.design-preview-grid[data-view="single"] { grid-template-columns: minmax(18rem, 28rem); justify-content: center; }
+.design-preview-grid[data-view="single"] .design-preview-card { width: 100%; }
+.design-preview-grid[data-view="single"] .design-phone { height: 38rem; }
 .design-preview-card { background: white; border: 1px solid #d8e0e8; border-radius: 1.35rem; box-shadow: 0 16px 40px rgb(16 59 58 / 7%); overflow: hidden; padding: .7rem; }
 .design-preview-card > header { align-items: center; display: flex; gap: .45rem; padding: .15rem .2rem .65rem; }
 .design-preview-card > header span { align-items: center; background: #162231; border-radius: 50%; color: white; display: flex; font-size: .56rem; height: 1.5rem; justify-content: center; width: 1.5rem; }

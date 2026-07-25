@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 type ColorKey = "brand" | "sub" | "accent" | "text" | "background" | "danger";
 type ColorSet = Record<ColorKey, string>;
+type PreviewKey = "all" | "home" | "expedition" | "collection" | "auth" | "my";
 
 const defaultColors: ColorSet = {
   brand: "#1E5F5D",
@@ -169,6 +170,18 @@ export function DesignLabScreen() {
   const [colors, setColors] = useState<ColorSet>(defaultColors);
   const [drafts, setDrafts] = useState<ColorSet>(defaultColors);
   const [copyStatus, setCopyStatus] = useState("");
+  const [selectedPreview, setSelectedPreview] = useState<PreviewKey>("all");
+
+  const previews: Array<{ key: Exclude<PreviewKey, "all">; index: string; title: string; content: ReactNode }> = [
+    { key: "home", index: "01", title: "홈", content: <HomePreview /> },
+    { key: "expedition", index: "02", title: "탐사 지도", content: <ExpeditionPreview /> },
+    { key: "collection", index: "03", title: "유물 도감", content: <CollectionPreview /> },
+    { key: "auth", index: "04", title: "로그인", content: <AuthPreview /> },
+    { key: "my", index: "05", title: "마이", content: <MyPreview /> },
+  ];
+  const visiblePreviews = selectedPreview === "all"
+    ? previews
+    : previews.filter((preview) => preview.key === selectedPreview);
 
   const previewStyle = useMemo(() => ({
     "--lab-brand": colors.brand,
@@ -247,13 +260,19 @@ export function DesignLabScreen() {
         </aside>
 
         <section className="design-preview-area">
-          <div className="design-preview-heading"><div><small>5 CORE SCREENS</small><h2>한 번에 비교하기</h2></div><p>버튼 위 글자색과 파생 음영은 입력 색상의 대비에 맞춰 미리보기 안에서 자동 계산됩니다.</p></div>
-          <div className="design-preview-grid" style={previewStyle}>
-            <PreviewFrame index="01" title="홈"><HomePreview /></PreviewFrame>
-            <PreviewFrame index="02" title="탐사 지도"><ExpeditionPreview /></PreviewFrame>
-            <PreviewFrame index="03" title="유물 도감"><CollectionPreview /></PreviewFrame>
-            <PreviewFrame index="04" title="로그인"><AuthPreview /></PreviewFrame>
-            <PreviewFrame index="05" title="마이"><MyPreview /></PreviewFrame>
+          <div className="design-preview-heading"><div><small>5 CORE SCREENS</small><h2>{selectedPreview === "all" ? "한 번에 비교하기" : `${visiblePreviews[0].title} 화면 확인하기`}</h2></div><p>버튼 위 글자색과 파생 음영은 입력 색상의 대비에 맞춰 미리보기 안에서 자동 계산됩니다.</p></div>
+          <div className="design-view-controls" role="tablist" aria-label="미리보기 화면 선택">
+            <button type="button" role="tab" aria-selected={selectedPreview === "all"} onClick={() => setSelectedPreview("all")}>전체 보기</button>
+            {previews.map((preview) => (
+              <button key={preview.key} type="button" role="tab" aria-selected={selectedPreview === preview.key} onClick={() => setSelectedPreview(preview.key)}>
+                {preview.title}
+              </button>
+            ))}
+          </div>
+          <div className="design-preview-grid" data-view={selectedPreview === "all" ? "all" : "single"} style={previewStyle}>
+            {visiblePreviews.map((preview) => (
+              <PreviewFrame key={preview.key} index={preview.index} title={preview.title}>{preview.content}</PreviewFrame>
+            ))}
           </div>
         </section>
       </div>
