@@ -19,12 +19,22 @@ export function ThemeListScreen() {
 export function ThemeDetailScreen() {
   const pathname = usePathname();
   const router = useRouter();
-  const { state, notify } = useDemo();
+  const { state, update, notify } = useDemo();
   const theme = themes.find((item) => pathname.endsWith(item.id)) ?? themes[0];
   const reviews = [...state.reviews, ...themeReviews].filter((review) => review.themeId === theme.id);
   const score = reviews.length ? reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length : 0;
+  const liked = state.likedThemeIds.includes(theme.id);
+  const likeCount = theme.likes + (liked ? 1 : 0);
   const communityOpen = state.completed && theme.id === "missing-key";
   const canReplay = state.completed && theme.id === "missing-key";
+  function toggleLike() {
+    update({
+      likedThemeIds: liked
+        ? state.likedThemeIds.filter((id) => id !== theme.id)
+        : [...state.likedThemeIds, theme.id],
+    });
+    notify(liked ? "좋아요를 취소했어요" : "이 방을 랭킹에 추천했어요");
+  }
   return (
     <div className="detail-screen">
       <div className="detail-hero" style={{ "--theme-color": theme.color } as React.CSSProperties}>
@@ -34,6 +44,11 @@ export function ThemeDetailScreen() {
       <section className="detail-body">
         <div className="stat-grid"><div><small>난이도</small><b>{theme.difficulty}</b></div><div><small>예상시간</small><b>{theme.duration}</b></div><div><small>정원</small><b>{theme.capacity}</b></div></div>
         <h2>테마 소개</h2><p>{theme.description}</p>
+        <button className="theme-like-button" data-liked={liked} aria-pressed={liked} onClick={toggleLike}>
+          <span>{liked ? "♥" : "♡"}</span>
+          <p><b>좋아요 {likeCount}</b><small>{liked ? "랭킹에 추천한 방이에요" : "재미있어 보인다면 랭킹에 추천해 주세요"}</small></p>
+          <strong>{liked ? "추천 중" : "좋아요"}</strong>
+        </button>
         <button className="theme-review-preview" onClick={() => router.push(`/themes/${theme.id}/reviews`)}><span><b>{score.toFixed(1)}</b><i>{"★".repeat(Math.round(score))}</i></span><p><b>탐사원 리뷰 {reviews.length}개</b><small>스포일러 보호 리뷰 확인하기</small></p><strong>›</strong></button>
         <button className="theme-community-preview" data-open={communityOpen} onClick={() => communityOpen ? router.push(`/community/themes/${theme.id}`) : notify("테마를 완료하면 비밀방이 열려요")}><span>{communityOpen ? "🔓" : "🔒"}</span><p><b>테마 비밀 커뮤니티</b><small>{communityOpen ? "완료 인증됨 · 지금 입장 가능" : "테마를 완료한 탐사원만 입장"}</small></p><strong>›</strong></button>
         <h2>예상 동선</h2><div className="route-preview"><span>제주몰빵</span><i /><span>대양AI센터</span><i /><span>광개토관</span></div>

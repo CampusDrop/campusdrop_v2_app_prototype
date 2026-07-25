@@ -14,7 +14,7 @@ export function ThemeCard({ theme, compact = false }: { theme: Theme; compact?: 
   return (
     <button className={`theme-card ${compact ? "compact" : ""}`} onClick={() => router.push(`/themes/${theme.id}`)}>
       <div className="theme-art" style={{ "--theme-color": theme.color } as React.CSSProperties}><span>{theme.emoji}</span>{theme.locked && <i>🔒 22:00 공개</i>}</div>
-      <div className="theme-copy"><div><Tag tone={theme.locked ? "neutral" : "brand"}>{theme.locked ? "심야" : "지금 가능"}</Tag><Tag>{theme.difficulty}</Tag></div><h3>{theme.title}</h3><p>{theme.subtitle}</p><div className="theme-rating" aria-label={`별점 ${rating.toFixed(1)}점, 리뷰 ${reviews.length}개`}><b>★ {rating.toFixed(1)}</b><span>리뷰 {reviews.length}</span></div><small>{theme.duration} · {theme.capacity} · {theme.schedule}</small></div>
+      <div className="theme-copy"><div><Tag tone={theme.locked ? "neutral" : "brand"}>{theme.locked ? "심야" : "지금 가능"}</Tag><Tag>{theme.difficulty}</Tag></div><h3>{theme.title}</h3><p>{theme.subtitle}</p><div className="theme-rating" aria-label={`별점 ${rating.toFixed(1)}점, 리뷰 ${reviews.length}개, 좋아요 ${theme.likes + (state.likedThemeIds.includes(theme.id) ? 1 : 0)}개`}><b>★ {rating.toFixed(1)}</b><span>리뷰 {reviews.length}</span><span>♥ {theme.likes + (state.likedThemeIds.includes(theme.id) ? 1 : 0)}</span></div><small>{theme.duration} · {theme.capacity} · {theme.schedule}</small></div>
     </button>
   );
 }

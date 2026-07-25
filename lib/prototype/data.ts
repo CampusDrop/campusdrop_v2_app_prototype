@@ -12,6 +12,7 @@ export const themes: Theme[] = [
     duration: "60분",
     capacity: "4명",
     schedule: "매일 10:00–20:00",
+    likes: 128,
   },
   {
     id: "red-moon-library",
@@ -24,6 +25,7 @@ export const themes: Theme[] = [
     duration: "80분",
     capacity: "4명",
     schedule: "금·토 22:00–01:00",
+    likes: 94,
     locked: true,
   },
   {
@@ -37,6 +39,7 @@ export const themes: Theme[] = [
     duration: "75분",
     capacity: "3명",
     schedule: "매일 14:00–22:00",
+    likes: 111,
   },
 ];
 

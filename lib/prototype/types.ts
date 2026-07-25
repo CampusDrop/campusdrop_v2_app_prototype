@@ -43,6 +43,7 @@ export type Theme = {
   duration: string;
   capacity: string;
   schedule: string;
+  likes: number;
   locked?: boolean;
 };
 
@@ -78,6 +79,7 @@ export type DemoState = {
   messages: string[];
   friends: string[];
   reviews: ThemeReview[];
+  likedThemeIds: string[];
   communityPosts: CommunityPost[];
   artifactIds: string[];
   dailyCompletedDate: string | null;

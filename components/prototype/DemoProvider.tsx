@@ -25,6 +25,7 @@ const initialState: DemoState = {
   messages: ["안녕하세요! 금요일에 만나요 👋", "저는 10분 먼저 도착할게요!"],
   friends: ["캠퍼스루키"],
   reviews: [],
+  likedThemeIds: [],
   communityPosts: [],
   artifactIds: demoArchivedArtifactIds,
   dailyCompletedDate: null,
@@ -65,6 +66,7 @@ function getClientState() {
         ...initialState,
         ...parsed,
         artifactIds: [...new Set([...demoArchivedArtifactIds, ...(parsed.artifactIds ?? [])])],
+        likedThemeIds: [...new Set(parsed.likedThemeIds ?? [])],
         hydrated: true,
       };
     } else {

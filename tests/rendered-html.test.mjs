@@ -94,3 +94,22 @@ test("wires the daily artifact hunt without revealing its ending condition", asy
   assert.match(resultScreen, /state\.mainThemeRuns >= 2 && hasRestorationArtifact/);
   assert.match(resultScreen, /열리지 않았던 문/);
 });
+
+test("ranks escape themes from reviews and likes on the home screen", async () => {
+  const [rankings, home, themeDetail, provider] = await Promise.all([
+    readFile(new URL("../lib/prototype/rankings.ts", import.meta.url), "utf8"),
+    readFile(new URL("../components/prototype/screens/HomeScreen.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/prototype/screens/ThemeScreens.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/prototype/DemoProvider.tsx", import.meta.url), "utf8"),
+  ]);
+
+  assert.match(rankings, /RATING_WEIGHT = 60/);
+  assert.match(rankings, /REVIEW_COUNT_WEIGHT = 15/);
+  assert.match(rankings, /LIKE_WEIGHT = 25/);
+  assert.match(rankings, /\[\.\.\.userReviews, \.\.\.themeReviews\]/);
+  assert.match(home, /지금 인기 있는 방탈출/);
+  assert.match(home, /getThemeRankings\(state\.reviews, state\.likedThemeIds\)/);
+  assert.match(themeDetail, /aria-pressed=\{liked\}/);
+  assert.match(themeDetail, /likedThemeIds:/);
+  assert.match(provider, /likedThemeIds: \[\]/);
+});
