@@ -31,7 +31,6 @@ export function HomeScreen() {
         <section className="content-section theme-ranking-section">
           <div className="section-title">
             <div><p className="eyebrow">ROOM RANKING</p><h2>지금 인기 있는 방탈출</h2></div>
-            <small>리뷰 · 좋아요 기준</small>
           </div>
           <div className="theme-ranking-list">
             {rankings.map(({ theme, rank, rating, reviewCount, likeCount }) => (
@@ -44,7 +43,6 @@ export function HomeScreen() {
               </button>
             ))}
           </div>
-          <p className="ranking-rule">평균 평점 60% · 리뷰 참여도 15% · 좋아요 25%</p>
         </section>
         <section className="content-section"><div className="section-title"><div><p className="eyebrow">TODAY</p><h2>오늘 가능한 테마</h2></div><button onClick={() => router.push("/themes")}>전체 보기</button></div><div className="horizontal-list">{themes.slice(0, 2).map((theme) => <ThemeCard key={theme.id} theme={theme} compact />)}</div></section>
         <section className="content-section"><div className="section-title"><div><p className="eyebrow">MATCH</p><h2>나와 맞는 탐험대</h2></div><button onClick={() => router.push("/expeditions/teams")}>전체 보기</button></div><ExpeditionCard expedition={expeditions[0]} /></section>
