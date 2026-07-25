@@ -23,6 +23,7 @@ import { FriendQrScanScreen } from "./screens/FriendQrScanScreen";
 import { CompletedThemesScreen, LevelScreen, LicenseScreen, MyScreen } from "./screens/MyScreens";
 import { ReportScreen, SettingsScreen } from "./screens/SettingsReportScreens";
 import { ArtifactCollectionScreen, DailyArtifactHomeScreen, DailyArtifactHuntScreen, DailyArtifactQuizScreen, DailyArtifactResultScreen } from "./screens/DailyArtifactScreens";
+import { DesignLabScreen } from "./screens/DesignLabScreen";
 import { BrandLogo } from "./ui";
 
 export function PrototypeRouter() {
@@ -31,6 +32,7 @@ export function PrototypeRouter() {
   const { state } = useDemo();
   const requiredRoute = getRequiredRoute(path, state);
   useEffect(() => { if (requiredRoute) router.replace(requiredRoute); }, [requiredRoute, router]);
+  if (path === "/design") return <DesignLabScreen />;
   if (!state.hydrated || requiredRoute) return <AppShell><div className="center-screen"><BrandLogo className="logo-orbit" /><p>입장 조건을 확인하는 중…</p></div></AppShell>;
   let screen = <NotFoundScreen />;
   if (path === "/") screen = <SplashScreen />;
@@ -84,7 +86,7 @@ export function PrototypeRouter() {
 }
 
 function getRequiredRoute(path: string, state: DemoState) {
-  if (!state.hydrated || path === "/" || path.startsWith("/onboarding") || path === "/auth") return null;
+  if (!state.hydrated || path === "/" || path === "/design" || path.startsWith("/onboarding") || path === "/auth") return null;
   if (path.startsWith("/verification")) return state.authProvider ? null : "/auth";
   if (path.startsWith("/profile")) {
     if (!state.authProvider) return "/auth";
