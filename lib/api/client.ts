@@ -59,7 +59,7 @@ export function createApiClient(
   tokenStore: TokenStore,
   fetchImpl: FetchLike = fetch,
 ): ApiClient {
-  if (config.mode !== "real" || !config.baseUrl) {
+  if (!config.baseUrl) {
     return {
       async request() {
         return { ok: false, error: { kind: "HTTP", status: 503, code: "API_MODE_DEMO", traceId: null } };

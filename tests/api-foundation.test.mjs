@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 
 const { createApiClient } = await import("../lib/api/client.ts");
+const { authVerificationGuidance, createAuthVerificationRepository } = await import("../lib/api/auth-verification.ts");
 const { getApiConfig } = await import("../lib/api/config.ts");
 const { toOutboundLocale, isApiLocale } = await import("../lib/api/locale.ts");
 const { createMyRepository } = await import("../lib/api/my.ts");
@@ -112,6 +113,75 @@ test("does not replay a non-idempotent request and blocks deprecated global-code
   );
 });
 
+test("uses the contract dev-login endpoint only when explicit local demo mode enables it", async () => {
+  const store = createMemoryTokenStore();
+  const calls = [];
+  const client = createApiClient(
+    { mode: "demo", baseUrl: "https://api.example.test" },
+    store,
+    async (url, init) => {
+      calls.push({ url: String(url), method: init?.method, body: init?.body, headers: new Headers(init?.headers) });
+      return jsonResponse(200, envelope({ data: tokenResponse }));
+    },
+  );
+  const disabled = createAuthVerificationRepository({
+    dataSource: { mode: "demo" }, client, tokenStore: store, devLoginEnabled: false,
+  });
+  assert.deepEqual(await disabled.startSignIn("kakao"), { kind: "DEMO_READY" });
+  assert.equal(calls.length, 0);
+
+  const enabled = createAuthVerificationRepository({
+    dataSource: { mode: "demo" }, client, tokenStore: store, devLoginEnabled: true, deviceId: () => "local-device",
+  });
+  assert.deepEqual(await enabled.startSignIn("google"), { kind: "AUTHENTICATED", schoolVerified: true });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://api.example.test/api/v1/auth/dev-login");
+  assert.equal(calls[0].method, "POST");
+  assert.deepEqual(JSON.parse(calls[0].body), { deviceId: "local-device", displayName: "google-demo" });
+  assert.equal(calls[0].headers.has("Authorization"), false);
+
+  const production = createAuthVerificationRepository({
+    dataSource: { mode: "real", client }, client, tokenStore: store, devLoginEnabled: true,
+  });
+  assert.deepEqual(await production.startSignIn("apple"), { kind: "EXTERNAL_AUTH_UNAVAILABLE" });
+  assert.equal(calls.length, 1);
+});
+
+test("uses school email request and confirm endpoints, then marks only a successful session verified", async () => {
+  const store = createMemoryTokenStore();
+  store.replace({ ...tokenResponse, schoolVerified: false });
+  const calls = [];
+  const client = createApiClient(
+    { mode: "real", baseUrl: "https://api.example.test" },
+    store,
+    async (url, init) => {
+      calls.push({ url: String(url), method: init?.method, body: init?.body, headers: new Headers(init?.headers) });
+      return jsonResponse(200, envelope());
+    },
+  );
+  const repository = createAuthVerificationRepository({ dataSource: { mode: "real", client }, client, tokenStore: store });
+
+  assert.deepEqual(await repository.requestSchoolEmail("student@sju.ac.kr"), { ok: true, mode: "remote" });
+  assert.equal(store.get()?.schoolVerified, false);
+  assert.deepEqual(await repository.confirmSchoolEmail("240724"), { ok: true, mode: "remote" });
+  assert.equal(store.get()?.schoolVerified, true);
+  assert.deepEqual(calls.map((call) => call.url), [
+    "https://api.example.test/api/v1/verification/school-email/request",
+    "https://api.example.test/api/v1/verification/school-email/confirm",
+  ]);
+  assert.deepEqual(calls.map((call) => JSON.parse(call.body)), [
+    { email: "student@sju.ac.kr" },
+    { code: "240724" },
+  ]);
+  assert.ok(calls.every((call) => call.headers.get("Authorization") === "Bearer fresh-access-token"));
+});
+
+test("gives the onboarding guidance required for authentication and verification failures", () => {
+  assert.match(authVerificationGuidance({ kind: "AUTHENTICATION_REQUIRED", status: 401, code: null, traceId: null }), /다시 로그인/);
+  assert.match(authVerificationGuidance({ kind: "VERIFICATION_REQUIRED", status: 403, code: null, traceId: null }), /다시 시작/);
+  assert.match(authVerificationGuidance({ kind: "VALIDATION", status: 422, code: null, traceId: null }), /6자리/);
+});
+
 test("encodes structured query values while retaining a path-only API boundary", async () => {
   const store = createMemoryTokenStore();
   store.replace(tokenResponse);
@@ -170,6 +240,7 @@ test("MY/profile repository uses only current personal endpoints and canonicaliz
 test("API foundation modules never use durable browser storage or console logging", async () => {
   const source = await Promise.all([
     "client.ts",
+    "auth-verification.ts",
     "config.ts",
     "data-source.ts",
     "locale.ts",
