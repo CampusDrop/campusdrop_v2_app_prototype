@@ -117,7 +117,7 @@ export function CreateExpeditionScreen() {
   const repository = useMemo(() => createExpeditionRepository(source), [source]);
   const [campusId, setCampusId] = useState(source.mode === "demo" ? "demo-campus" : "");
   const [themeId, setThemeId] = useState(searchParams.get("theme") ?? (source.mode === "demo" ? "missing-key" : ""));
-  const [title, setTitle] = useState(source.mode === "demo" ? "금요일 열쇠 원정대" : "");
+  const [title, setTitle] = useState("");
   const [maxMembers, setMaxMembers] = useState(4);
   const [startsAt, setStartsAt] = useState("");
   const [meetingPlace, setMeetingPlace] = useState("");
@@ -161,7 +161,7 @@ export function CreateExpeditionScreen() {
     <p>호스트와 참여 조건은 서버가 인증된 내 프로필에서 결정해요.</p>
     <label>캠퍼스 ID<input value={campusId} onChange={(event) => setCampusId(event.target.value)} placeholder="캠퍼스 UUID" /></label>
     <label>테마 ID<input value={themeId} onChange={(event) => setThemeId(event.target.value)} placeholder="공개 테마 UUID" /></label>
-    <label>탐험대 이름<input value={title} maxLength={200} onChange={(event) => setTitle(event.target.value)} placeholder="예: 금요일 열쇠 원정대" /></label>
+    <label>탐험대 이름<input value={title} maxLength={200} onChange={(event) => setTitle(event.target.value)} placeholder="탐험대 이름을 입력해 주세요" /></label>
     <label>정원<input type="number" min={2} max={20} value={maxMembers} onChange={(event) => setMaxMembers(Number(event.target.value))} /></label>
     <label>시작 일시 (선택)<input type="datetime-local" value={startsAt} onChange={(event) => setStartsAt(event.target.value)} /></label>
     <label>만남 장소 (선택)<input value={meetingPlace} maxLength={300} onChange={(event) => setMeetingPlace(event.target.value)} placeholder="텍스트로만 입력해 주세요" /></label>

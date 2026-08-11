@@ -117,10 +117,10 @@ function ExpeditionPreview() {
       <div className="design-map-grid" />
       <div className="design-map-fog" />
       <div className="design-map-hud"><small>7월 탐사 시즌</small><b>사라진 총장의 열쇠</b><span>유물 2/5</span></div>
-      <div className="design-map-coordinate">37.5502° N · GPS 연결됨</div>
+      <div className="design-map-coordinate">현재 위치 · GPS 연결됨</div>
       <div className="design-map-marker"><i>⌖</i><small>탐사대 위치</small></div>
       <div className="design-map-signal"><i>▣</i><small>신호 발견</small></div>
-      <section className="design-mission-sheet"><small>오늘의 탐사 · 지점 A</small><div><h3>종탑 남쪽 정원</h3><span>약 8분</span></div><p>종소리가 가장 먼저 닿는 곳</p><button>탐사 개시 <i>1/3</i></button></section>
+      <section className="design-mission-sheet"><small>오늘의 탐사</small><div><h3>서버 확인 필요</h3><span>안내 대기</span></div><p>장소와 단서는 도착이 확인된 뒤 표시됩니다.</p><button>탐사 상태 확인</button></section>
       <MiniNav active="explore" />
     </div>
   );

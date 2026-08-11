@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from "react";
 import type { DemoState } from "@/lib/prototype/types";
-import { demoArchivedArtifactIds } from "@/lib/prototype/artifacts";
 
 const STORAGE_KEY = "campusdrop-demo-v1";
 const initialState: DemoState = {
@@ -27,7 +26,7 @@ const initialState: DemoState = {
   reviews: [],
   likedThemeIds: [],
   communityPosts: [],
-  artifactIds: demoArchivedArtifactIds,
+  artifactIds: [],
   dailyCompletedDate: null,
   dailyChestDate: null,
   dailyChestCount: 0,
@@ -65,7 +64,7 @@ function getClientState() {
       clientState = {
         ...initialState,
         ...parsed,
-        artifactIds: [...new Set([...demoArchivedArtifactIds, ...(parsed.artifactIds ?? [])])],
+        artifactIds: [],
         likedThemeIds: [...new Set(parsed.likedThemeIds ?? [])],
         hydrated: true,
       };
