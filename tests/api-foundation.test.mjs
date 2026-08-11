@@ -111,6 +111,26 @@ test("does not replay a non-idempotent request and blocks deprecated global-code
   );
 });
 
+test("encodes structured query values while retaining a path-only API boundary", async () => {
+  const store = createMemoryTokenStore();
+  const calls = [];
+  const client = createApiClient(
+    { mode: "real", baseUrl: "https://api.example.test" },
+    store,
+    async (url) => {
+      calls.push(String(url));
+      return jsonResponse(200, envelope({ data: [] }));
+    },
+  );
+
+  await client.request({ path: "/api/v1/community/theme-rooms", query: { locale: "zh-Hans", includeArchived: false } });
+  assert.equal(calls[0], "https://api.example.test/api/v1/community/theme-rooms?locale=zh-Hans&includeArchived=false");
+  await assert.rejects(
+    client.request({ path: "/api/v1/community/theme-rooms?locale=ko" }),
+    /without query/,
+  );
+});
+
 test("API foundation modules never use durable browser storage or console logging", async () => {
   const source = await Promise.all([
     "client.ts",

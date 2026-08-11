@@ -6,6 +6,7 @@ type FetchLike = typeof fetch;
 
 export type ApiRequest = {
   path: string;
+  query?: Record<string, string | number | boolean | undefined>;
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
   headers?: HeadersInit;
@@ -30,9 +31,13 @@ function assertSafeApiPath(path: string) {
   }
 }
 
-function requestUrl(baseUrl: string, path: string) {
+function requestUrl(baseUrl: string, path: string, query?: ApiRequest["query"]) {
   assertSafeApiPath(path);
-  return `${baseUrl}${path}`;
+  const url = new URL(`${baseUrl}${path}`);
+  for (const [key, value] of Object.entries(query ?? {})) {
+    if (value !== undefined) url.searchParams.set(key, String(value));
+  }
+  return url.toString();
 }
 
 async function readJson(response: Response): Promise<unknown> {
@@ -104,7 +109,7 @@ export function createApiClient(
       if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
     }
 
-    const url = requestUrl(config.baseUrl!, request.path);
+    const url = requestUrl(config.baseUrl!, request.path, request.query);
     let response: Response;
     try {
       response = await fetchImpl(url, {
