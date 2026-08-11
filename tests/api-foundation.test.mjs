@@ -5,6 +5,7 @@ import test from "node:test";
 const { createApiClient } = await import("../lib/api/client.ts");
 const { authVerificationGuidance, createAuthVerificationRepository } = await import("../lib/api/auth-verification.ts");
 const { getApiConfig } = await import("../lib/api/config.ts");
+const { createFriendsApi, friendApiGuidance } = await import("../lib/api/friends.ts");
 const { toOutboundLocale, isApiLocale } = await import("../lib/api/locale.ts");
 const { createMyRepository } = await import("../lib/api/my.ts");
 const { parseApiResponse } = await import("../lib/api/response.ts");
@@ -237,6 +238,36 @@ test("MY/profile repository uses only current personal endpoints and canonicaliz
   assert.doesNotMatch(JSON.stringify(calls), /\/api\/v1\/coupons\//);
 });
 
+test("uses only the contracted friend-list and opaque QR endpoints", async () => {
+  const requests = [];
+  const client = {
+    async request(request) {
+      requests.push(request);
+      if (request.path === "/api/v1/friends") return { ok: true, data: [], traceId: null };
+      if (request.path === "/api/v1/friends/qr") return { ok: true, data: { token: crypto.randomUUID(), expiresAt: "2026-08-11T00:05:00.000Z" }, traceId: null };
+      return { ok: true, data: { friends: true }, traceId: null };
+    },
+  };
+  const friends = createFriendsApi(client);
+
+  await friends.list();
+  const issued = await friends.issueQr();
+  assert.equal(issued.ok, true);
+  const token = issued.ok ? issued.data.token : "";
+  await friends.confirmQr(token);
+
+  assert.deepEqual(requests, [
+    { path: "/api/v1/friends" },
+    { path: "/api/v1/friends/qr", method: "POST" },
+    { path: "/api/v1/friends/qr/confirm", method: "POST", body: { token } },
+  ]);
+});
+
+test("gives clear sign-in and school-verification guidance for friend APIs", () => {
+  assert.match(friendApiGuidance({ kind: "AUTHENTICATION_REQUIRED" }), /로그인/);
+  assert.match(friendApiGuidance({ kind: "VERIFICATION_REQUIRED" }), /학교 인증/);
+});
+
 test("API foundation modules never use durable browser storage or console logging", async () => {
   const source = await Promise.all([
     "client.ts",
@@ -251,4 +282,20 @@ test("API foundation modules never use durable browser storage or console loggin
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/\/\/.*$/gm, "");
   assert.doesNotMatch(executable, /(?:localStorage|sessionStorage|indexedDB|console\.)/);
+});
+
+test("friend QR wiring keeps opaque tokens out of durable storage, routes, and logs", async () => {
+  const source = await Promise.all([
+    readFile(new URL("../lib/api/friends.ts", import.meta.url), "utf8"),
+    readFile(new URL("../components/prototype/screens/FriendQrScanScreen.tsx", import.meta.url), "utf8"),
+  ]);
+  const executable = source.join("\n")
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/\/\/.*$/gm, "");
+  assert.doesNotMatch(executable, /(?:localStorage|sessionStorage|indexedDB|console\.|URLSearchParams|router\.(?:push|replace)\([^)]*token)/);
+  assert.doesNotMatch(executable, /campusdrop:\/\/friend\//);
+  assert.match(source[0], /\/api\/v1\/friends\/qr/);
+  assert.match(source[0], /\/api\/v1\/friends\/qr\/confirm/);
+  assert.match(source[1], /friendsApi\.issueQr/);
+  assert.match(source[1], /QRCode\.toCanvas/);
 });
