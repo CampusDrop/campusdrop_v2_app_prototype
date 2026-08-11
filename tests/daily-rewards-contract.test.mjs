@@ -11,7 +11,7 @@ async function source(path) {
 test("daily repository maps the server-authoritative exploration sequence", async () => {
   const repository = await source("lib/prototype/daily-rewards/repository.ts");
 
-  assert.match(repository, /\/api\/v1\/me\/daily-exploration\?locale=/);
+  assert.match(repository, /path: "\/api\/v1\/me\/daily-exploration", query: \{ locale \}/);
   assert.match(repository, /\/api\/v1\/daily-artifacts\/runs"/);
   assert.match(repository, /\/arrival-verifications/);
   assert.match(repository, /\/quiz-attempts/);
@@ -24,13 +24,23 @@ test("coupon adapter uses only personal grants and QR intent plus PIN redemption
   const repository = await source("lib/prototype/daily-rewards/repository.ts");
   const rewardsScreen = await source("components/prototype/screens/ResultRewardScreens.tsx");
 
-  assert.match(repository, /\/api\/v1\/me\/coupons\?status=AVAILABLE/);
+  assert.match(repository, /path: "\/api\/v1\/me\/coupons", query: \{ status: "AVAILABLE" \}/);
   assert.match(repository, /\/api\/v1\/coupon-redemption-intents"/);
   assert.match(repository, /\/api\/v1\/coupon-redemption-intents\/redeem/);
   assert.doesNotMatch(repository, /\/api\/v1\/coupons\/\$\{code\}\/redemptions/);
   assert.match(rewardsScreen, /setQrPayload\(""\)/);
   assert.match(rewardsScreen, /setPinDetail\(null\)/);
   assert.match(rewardsScreen, /await dailyRewardsRepository\.listAvailableCoupons\(\)/);
+});
+
+test("daily and rewards use the shared authenticated API client rather than a second transport", async () => {
+  const repository = await source("lib/prototype/daily-rewards/repository.ts");
+  const provider = await source("components/prototype/ApiFoundationProvider.tsx");
+
+  assert.match(repository, /import type \{ ApiClient, ApiRequest as SharedApiRequest \} from "@\/lib\/api\/client"/);
+  assert.match(repository, /let transport: ApiClient \| null/);
+  assert.match(repository, /getTransport\(\)\.request<T>\(request\)/);
+  assert.match(provider, /setDailyRewardsTransport\(client\)/);
 });
 
 test("production screens isolate fixture content behind the explicit demo branch", async () => {

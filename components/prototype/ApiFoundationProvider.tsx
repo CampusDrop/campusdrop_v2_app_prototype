@@ -5,6 +5,7 @@ import { createApiClient, type ApiClient } from "@/lib/api/client";
 import { getApiConfig } from "@/lib/api/config";
 import { createPrototypeDataSource, type PrototypeDataSource } from "@/lib/api/data-source";
 import { createMemoryTokenStore, type TokenStore } from "@/lib/api/session";
+import { setDailyRewardsTransport } from "@/lib/prototype/daily-rewards/repository";
 
 type ApiFoundationContextValue = {
   dataSource: PrototypeDataSource;
@@ -19,6 +20,7 @@ export function ApiFoundationProvider({ children }: { children: ReactNode }) {
     const config = getApiConfig();
     const tokenStore = createMemoryTokenStore();
     const client = createApiClient(config, tokenStore);
+    setDailyRewardsTransport(client);
     return { dataSource: createPrototypeDataSource(config.mode, client), tokenStore, client };
   });
 

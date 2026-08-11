@@ -2,21 +2,12 @@
  * API boundary for the daily-exploration and personal-coupon screens.
  *
  * The application foundation owns authentication and the concrete HTTP client.
- * It can install that client through `setDailyRewardsTransport`; this module
- * deliberately does not create tokens, headers, or an alternate fetch client.
+ * It receives the application's shared API client through
+ * `setDailyRewardsTransport`; this module deliberately does not create tokens,
+ * headers, or an alternate fetch client.
  */
 
-export type ApiMethod = "GET" | "POST";
-
-export type ApiRequest = {
-  method: ApiMethod;
-  path: string;
-  body?: unknown;
-};
-
-export type DailyRewardsTransport = {
-  request<T>(request: ApiRequest): Promise<T>;
-};
+import type { ApiClient, ApiRequest as SharedApiRequest } from "@/lib/api/client";
 
 export class DailyRewardsApiError extends Error {
   constructor(public readonly status: number, message = "Request failed") {
@@ -24,8 +15,6 @@ export class DailyRewardsApiError extends Error {
     this.name = "DailyRewardsApiError";
   }
 }
-
-type ApiEnvelope<T> = { data: T };
 
 export type DailyQuizOption = { id: string; order: number; label: string };
 
@@ -73,11 +62,11 @@ export type CouponPinDetail = CouponGrant & { pin: string | null; pinLast4: stri
 export type CouponRedemptionIntent = { intentToken: string; branch: { name: string; address: string | null }; expiresAt: string };
 export type CouponPinRedemption = { redemptionId: string; branch: { name: string; address: string | null }; redeemedAt: string; idempotent: boolean };
 
-let transport: DailyRewardsTransport | null = null;
+let transport: ApiClient | null = null;
 let selectedCouponGrantId: string | null = null;
 let pendingCouponRedemptionIntent: CouponRedemptionIntent | null = null;
 
-export function setDailyRewardsTransport(nextTransport: DailyRewardsTransport | null) {
+export function setDailyRewardsTransport(nextTransport: ApiClient | null) {
   transport = nextTransport;
 }
 
@@ -104,14 +93,15 @@ function getTransport() {
   return transport;
 }
 
-async function requestData<T>(request: ApiRequest) {
-  const response = await getTransport().request<ApiEnvelope<T> | T>(request);
-  return "data" in (response as ApiEnvelope<T>) ? (response as ApiEnvelope<T>).data : response as T;
+async function requestData<T>(request: SharedApiRequest) {
+  const response = await getTransport().request<T>(request);
+  if (!response.ok) throw new DailyRewardsApiError(response.error.status ?? 0, response.error.code ?? "Request failed");
+  return response.data;
 }
 
 export const dailyRewardsRepository = {
   getDailyExploration(locale: string) {
-    return requestData<DailyExploration | null>({ method: "GET", path: `/api/v1/me/daily-exploration?locale=${encodeURIComponent(locale)}` });
+    return requestData<DailyExploration | null>({ method: "GET", path: "/api/v1/me/daily-exploration", query: { locale } });
   },
   startDailyRun(eventId: string, idempotencyKey: string) {
     return requestData<unknown>({ method: "POST", path: "/api/v1/daily-artifacts/runs", body: { eventId, idempotencyKey } });
@@ -127,7 +117,7 @@ export const dailyRewardsRepository = {
     return requestData<unknown>({ method: "POST", path: `/api/v1/daily-artifacts/runs/${encodeURIComponent(runId)}/discoveries`, body: { idempotencyKey } });
   },
   listAvailableCoupons() {
-    return requestData<CouponGrant[]>({ method: "GET", path: "/api/v1/me/coupons?status=AVAILABLE" });
+    return requestData<CouponGrant[]>({ method: "GET", path: "/api/v1/me/coupons", query: { status: "AVAILABLE" } });
   },
   scanCafeQr(qrPayload: string) {
     return requestData<CouponRedemptionIntent>({ method: "POST", path: "/api/v1/coupon-redemption-intents", body: { qrPayload } });
