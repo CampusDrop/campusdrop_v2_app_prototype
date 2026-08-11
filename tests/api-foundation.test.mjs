@@ -5,6 +5,7 @@ import test from "node:test";
 const { createApiClient } = await import("../lib/api/client.ts");
 const { getApiConfig } = await import("../lib/api/config.ts");
 const { toOutboundLocale, isApiLocale } = await import("../lib/api/locale.ts");
+const { createMyRepository } = await import("../lib/api/my.ts");
 const { parseApiResponse } = await import("../lib/api/response.ts");
 const { createMemoryTokenStore } = await import("../lib/api/session.ts");
 
@@ -113,6 +114,7 @@ test("does not replay a non-idempotent request and blocks deprecated global-code
 
 test("encodes structured query values while retaining a path-only API boundary", async () => {
   const store = createMemoryTokenStore();
+  store.replace(tokenResponse);
   const calls = [];
   const client = createApiClient(
     { mode: "real", baseUrl: "https://api.example.test" },
@@ -125,10 +127,44 @@ test("encodes structured query values while retaining a path-only API boundary",
 
   await client.request({ path: "/api/v1/community/theme-rooms", query: { locale: "zh-Hans", includeArchived: false } });
   assert.equal(calls[0], "https://api.example.test/api/v1/community/theme-rooms?locale=zh-Hans&includeArchived=false");
+  await client.request({ path: "/api/v1/me/overview", query: { locale: "zh-Hans", historyLimit: 30 } });
+  assert.equal(calls[1], "https://api.example.test/api/v1/me/overview?locale=zh-Hans&historyLimit=30");
   await assert.rejects(
     client.request({ path: "/api/v1/community/theme-rooms?locale=ko" }),
     /without query/,
   );
+});
+
+test("MY/profile repository uses only current personal endpoints and canonicalizes outbound Chinese", async () => {
+  const calls = [];
+  const client = {
+    request: async (request) => {
+      calls.push(request);
+      return { ok: true, data: {} };
+    },
+  };
+  const repository = createMyRepository(client);
+  await repository.getOverview("zh");
+  await repository.getLevel("ko", 30);
+  await repository.getArtifacts("ko", "2026-summer");
+  await repository.updateProfile({ displayName: "Explorer", bio: null, avatarUrl: null });
+  await repository.updateLanguage({ appLocale: "zh-Hans", gameLocales: ["ko", "zh-Hans"] });
+  await repository.getInterests("ja");
+  await repository.updateInterests(["game"]);
+  await repository.getHobbies("en");
+  await repository.updateHobbies(["running"]);
+  await repository.getNotificationPreferences();
+  await repository.updateNotificationPreferences({ dailyExplorationEnabled: true, expeditionEnabled: true, communityEnabled: false, marketingEnabled: false });
+  assert.deepEqual(calls.map((call) => call.path), [
+    "/api/v1/me/overview", "/api/v1/me/level", "/api/v1/me/artifacts", "/api/v1/me/profile", "/api/v1/me/language",
+    "/api/v1/me/interests", "/api/v1/me/interests", "/api/v1/me/hobbies", "/api/v1/me/hobbies", "/api/v1/me/notification-preferences", "/api/v1/me/notification-preferences",
+  ]);
+  assert.deepEqual(calls[0].query, { locale: "zh-Hans" });
+  assert.deepEqual(calls[1].query, { locale: "ko", historyLimit: 30 });
+  assert.deepEqual(calls[2].query, { locale: "ko", seasonKey: "2026-summer" });
+  assert.deepEqual(calls[6].body, { codes: ["game"] });
+  assert.deepEqual(calls[10].body, { dailyExplorationEnabled: true, expeditionEnabled: true, communityEnabled: false, marketingEnabled: false });
+  assert.doesNotMatch(JSON.stringify(calls), /\/api\/v1\/coupons\//);
 });
 
 test("API foundation modules never use durable browser storage or console logging", async () => {

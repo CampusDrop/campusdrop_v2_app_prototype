@@ -6,6 +6,7 @@ type FetchLike = typeof fetch;
 
 export type ApiRequest = {
   path: string;
+  /** Query is encoded by the shared client; paths themselves never contain query text. */
   query?: Record<string, string | number | boolean | undefined>;
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
