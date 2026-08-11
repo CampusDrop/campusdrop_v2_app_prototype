@@ -12,14 +12,18 @@ function section(code, start, end) {
   return code.slice(code.indexOf(start), code.indexOf(end));
 }
 
-test("uses the approved Home and public theme routes with canonical request locales", async () => {
+test("uses the shared API client for approved Home and public theme routes with canonical request locales", async () => {
   const code = await source();
 
+  assert.match(code, /import type \{ ApiClient, ApiRequest \} from "@\/lib\/api\/client"/);
+  assert.match(code, /async function requestData<T>\(client: ApiClient, request: ApiRequest\)/);
   assert.match(code, /normalizeFeatureLocale\(locale:[\s\S]*?return locale === "zh" \? "zh-Hans"/);
-  assert.match(code, /method: "GET", path: query\("\/api\/v1\/me\/home", \{ locale: normalizeFeatureLocale\(locale\) \}\)/);
-  assert.match(code, /method: "GET", path: query\("\/api\/v1\/themes", \{ \.\.\.options, locale: normalizeFeatureLocale\(options\.locale\) \}\)/);
-  assert.match(code, /method: "GET", path: query\(`\/api\/v1\/themes\/\$\{encodeURIComponent\(themeId\)\}`, \{ locale: normalizeFeatureLocale\(locale\) \}\)/);
-  assert.match(code, /method: "GET", path: query\("\/api\/v1\/themes\/bookmarks", \{ locale: normalizeFeatureLocale\(locale\) \}\)/);
+  assert.match(code, /path: "\/api\/v1\/me\/home", query: \{ locale: normalizeFeatureLocale\(locale\) \}/);
+  assert.match(code, /path: "\/api\/v1\/themes", query: \{ \.\.\.options, locale: normalizeFeatureLocale\(options\.locale\) \}/);
+  assert.match(code, /path: `\/api\/v1\/themes\/\$\{encodeURIComponent\(themeId\)\}`, query: \{ locale: normalizeFeatureLocale\(locale\) \}/);
+  assert.match(code, /path: "\/api\/v1\/themes\/bookmarks", query: \{ locale: normalizeFeatureLocale\(locale\) \}/);
+  assert.doesNotMatch(code, /credentials:\s*["']include["']/);
+  assert.doesNotMatch(code, /fetch\(/);
 });
 
 test("sends preference and review bodies exactly as the contract permits", async () => {

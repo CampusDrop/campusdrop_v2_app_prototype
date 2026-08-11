@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { createFetchRequestAdapter, createHomeThemeReviewRepository, FeatureApiError, type FeatureLocale, type HomeSummary, type HomeThemeReviewRepository, type PublicTheme } from "@/lib/features/homeThemeReviewRepository";
+import { createHomeThemeReviewRepository, FeatureApiError, type FeatureLocale, type HomeSummary, type HomeThemeReviewRepository, type PublicTheme } from "@/lib/features/homeThemeReviewRepository";
+import { useApiFoundation } from "../ApiFoundationProvider";
 import { Progress, Tag } from "../ui";
 
 type HomeScreenProps = { repository?: HomeThemeReviewRepository; locale?: FeatureLocale };
@@ -39,7 +40,8 @@ function ThemeRow({ theme, onOpen }: { theme: PublicTheme; onOpen: () => void })
 
 export function HomeScreen({ repository, locale = detectedLocale() }: HomeScreenProps) {
   const router = useRouter();
-  const api = useMemo(() => repository ?? createHomeThemeReviewRepository(createFetchRequestAdapter()), [repository]);
+  const { client } = useApiFoundation();
+  const api = useMemo(() => repository ?? createHomeThemeReviewRepository(client), [client, repository]);
   const [home, setHome] = useState<HomeSummary | null>(null);
   const [error, setError] = useState<string | null>(null);
 

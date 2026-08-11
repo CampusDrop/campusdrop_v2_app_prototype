@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { restorationArtifact } from "@/lib/prototype/artifacts";
 import { useDemo } from "../DemoProvider";
+import { usePrototypeDataSource } from "../ApiFoundationProvider";
 import { Modal, Progress, StateGate, Tag } from "../ui";
 import {
   DailyRewardsApiError,
@@ -16,8 +17,6 @@ import {
   type CouponPinDetail,
   type CouponRedemptionIntent,
 } from "@/lib/prototype/daily-rewards/repository";
-
-const isProductionPrototype = process.env.NODE_ENV === "production" || process.env.NEXT_PUBLIC_PROTOTYPE_MODE === "production";
 
 function DemoResultScreen() {
   const router = useRouter();
@@ -67,6 +66,7 @@ function DemoRewardDetailScreen() {
 
 function rewardErrorMessage(error: unknown) {
   const status = error instanceof DailyRewardsApiError ? error.status : 0;
+  if (status === 401) return "로그인이 필요해요. 다시 로그인한 뒤 쿠폰을 확인해 주세요.";
   if (status === 403) return "학교 인증을 완료한 뒤 쿠폰을 사용할 수 있어요.";
   if (status === 409) return "QR이 폐기되었거나 PIN을 표시할 수 없어요. 매장 QR을 다시 스캔하거나 다른 쿠폰을 선택해 주세요.";
   if (status === 410) return "이전 쿠폰 사용 방식은 더 이상 지원되지 않아요. 매장 QR을 스캔해 다시 시도해 주세요.";
@@ -77,7 +77,7 @@ function rewardErrorMessage(error: unknown) {
 function VerifiedCouponNotice({ message }: { message: string | null }) {
   const router = useRouter();
   if (!message) return null;
-  return <div className="notice-card"><p>{message}</p>{message.includes("학교 인증") && <button className="text-button" onClick={() => router.push("/verification")}>학교 인증하기</button>}</div>;
+  return <div className="notice-card"><p>{message}</p>{message.includes("로그인") && <button className="text-button" onClick={() => router.push("/auth")}>로그인하기</button>}{message.includes("학교 인증") && <button className="text-button" onClick={() => router.push("/verification")}>학교 인증하기</button>}</div>;
 }
 
 function couponHeading(coupon: Pick<CouponGrant, "benefitType" | "benefitValue">) {
@@ -85,7 +85,8 @@ function couponHeading(coupon: Pick<CouponGrant, "benefitType" | "benefitValue">
 }
 
 export function ResultScreen() {
-  return isProductionPrototype ? <ProductionResultScreen /> : <DemoResultScreen />;
+  const dataSource = usePrototypeDataSource();
+  return dataSource.mode === "real" ? <ProductionResultScreen /> : <DemoResultScreen />;
 }
 
 function ProductionResultScreen() {
@@ -94,7 +95,8 @@ function ProductionResultScreen() {
 }
 
 export function RewardListScreen() {
-  return isProductionPrototype ? <ProductionRewardListScreen /> : <DemoRewardListScreen />;
+  const dataSource = usePrototypeDataSource();
+  return dataSource.mode === "real" ? <ProductionRewardListScreen /> : <DemoRewardListScreen />;
 }
 
 function ProductionRewardListScreen() {
@@ -144,7 +146,8 @@ function ProductionRewardListScreen() {
 }
 
 export function RewardDetailScreen() {
-  return isProductionPrototype ? <ProductionRewardDetailScreen /> : <DemoRewardDetailScreen />;
+  const dataSource = usePrototypeDataSource();
+  return dataSource.mode === "real" ? <ProductionRewardDetailScreen /> : <DemoRewardDetailScreen />;
 }
 
 function ProductionRewardDetailScreen() {

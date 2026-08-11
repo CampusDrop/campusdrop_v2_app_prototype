@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import type { DemoState } from "@/lib/prototype/types";
 import { useDemo } from "./DemoProvider";
+import { usePrototypeDataSource } from "./ApiFoundationProvider";
 import { AppShell } from "./AppShell";
 import { SplashScreen, LanguageScreen, IntroScreen, AuthScreen } from "./screens/OnboardingStart";
 import { VerificationChoiceScreen, EmailVerificationScreen, ImageVerificationScreen } from "./screens/VerificationScreens";
@@ -15,7 +16,7 @@ import { CommunityHomeScreen, GeneralCommunityScreen, ThemeCommunityScreen } fro
 import { ExpeditionListScreen } from "./screens/ExpeditionListScreen";
 import { CreateExpeditionScreen, ExpeditionDetailScreen, InviteScreen } from "./screens/ExpeditionDetailScreens";
 import { ChatScreen, MeetupScreen } from "./screens/ChatMeetupScreens";
-import { GameReadyScreen, LocationMissionScreen } from "./screens/GameStartLocation";
+import { GameReadyScreen, GameUnavailableScreen, LocationMissionScreen } from "./screens/GameStartLocation";
 import { ArMissionScreen, QuizMissionScreen, TeamClueScreen } from "./screens/GameArClueQuiz";
 import { ResultScreen, RewardDetailScreen, RewardListScreen } from "./screens/ResultRewardScreens";
 import { FriendListScreen, FriendRequestsScreen } from "./screens/FriendScreens";
@@ -30,8 +31,13 @@ export function PrototypeRouter() {
   const path = usePathname();
   const router = useRouter();
   const { state } = useDemo();
-  const requiredRoute = getRequiredRoute(path, state);
+  const dataSource = usePrototypeDataSource();
+  // Until the documented server-authoritative session/command UX exists, no
+  // production route may render any fixture game content by a deep link.
+  const gameUnavailable = dataSource.mode === "real" && /^\/play(?:\/|$)/.test(path);
+  const requiredRoute = gameUnavailable ? null : getRequiredRoute(path, state);
   useEffect(() => { if (requiredRoute) router.replace(requiredRoute); }, [requiredRoute, router]);
+  if (gameUnavailable) return <AppShell><GameUnavailableScreen /></AppShell>;
   if (path === "/design") return <DesignLabScreen />;
   if (!state.hydrated || requiredRoute) return <AppShell><div className="center-screen"><BrandLogo className="logo-orbit" /><p>입장 조건을 확인하는 중…</p></div></AppShell>;
   let screen = <NotFoundScreen />;
@@ -65,11 +71,11 @@ export function PrototypeRouter() {
   else if (path.endsWith("/meetup")) screen = <MeetupScreen />;
   else if (path.startsWith("/expeditions/")) screen = <ExpeditionDetailScreen />;
   else if (/^\/play\/[^/]+$/.test(path)) screen = <GameReadyScreen />;
-  else if (path.endsWith("/location")) screen = <LocationMissionScreen />;
-  else if (path.endsWith("/ar")) screen = <ArMissionScreen />;
-  else if (path.endsWith("/team-clue")) screen = <TeamClueScreen />;
-  else if (path.endsWith("/quiz")) screen = <QuizMissionScreen />;
-  else if (path.endsWith("/result")) screen = <ResultScreen />;
+  else if (/^\/play\/[^/]+\/location$/.test(path)) screen = <LocationMissionScreen />;
+  else if (/^\/play\/[^/]+\/ar$/.test(path)) screen = <ArMissionScreen />;
+  else if (/^\/play\/[^/]+\/team-clue$/.test(path)) screen = <TeamClueScreen />;
+  else if (/^\/play\/[^/]+\/quiz$/.test(path)) screen = <QuizMissionScreen />;
+  else if (/^\/play\/[^/]+\/result$/.test(path)) screen = <ResultScreen />;
   else if (path === "/rewards") screen = <RewardListScreen />;
   else if (path.startsWith("/rewards/")) screen = <RewardDetailScreen />;
   else if (path === "/friends") screen = <FriendListScreen />;

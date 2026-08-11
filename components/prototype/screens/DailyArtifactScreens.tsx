@@ -13,6 +13,7 @@ import {
 } from "@/lib/prototype/artifacts";
 import { themes } from "@/lib/prototype/data";
 import { useDemo } from "../DemoProvider";
+import { usePrototypeDataSource } from "../ApiFoundationProvider";
 import { KakaoExpeditionMap, type KakaoLocationStatus, type KakaoMapStatus } from "../KakaoExpeditionMap";
 import { Modal, Tag } from "../ui";
 import { DailyRewardsApiError, dailyRewardsRepository, type DailyExploration } from "@/lib/prototype/daily-rewards/repository";
@@ -293,8 +294,6 @@ function DemoDailyArtifactResultScreen() {
   );
 }
 
-const isProductionPrototype = process.env.NODE_ENV === "production" || process.env.NEXT_PUBLIC_PROTOTYPE_MODE === "production";
-
 function productionLocale(language: ReturnType<typeof useDemo>["state"]["language"]) {
   return language === "zh" ? "zh-Hans" : language;
 }
@@ -305,6 +304,7 @@ function eventKey() {
 
 function errorMessage(error: unknown) {
   const status = error instanceof DailyRewardsApiError ? error.status : 0;
+  if (status === 401) return "로그인이 필요해요. 다시 로그인한 뒤 탐사를 계속해 주세요.";
   if (status === 403) return "학교 인증을 완료한 뒤 이용할 수 있어요.";
   if (status === 409) return "현재 진행 상태가 변경되었어요. 최신 상태를 다시 확인해 주세요.";
   if (status === 410) return "더 이상 지원되지 않는 쿠폰 또는 탐사 방식이에요. 앱을 최신 상태로 다시 시도해 주세요.";
@@ -315,7 +315,7 @@ function errorMessage(error: unknown) {
 function VerifiedActionNotice({ message }: { message: string | null }) {
   const router = useRouter();
   if (!message) return null;
-  return <div className="notice-card"><p>{message}</p>{message.includes("학교 인증") && <button className="text-button" onClick={() => router.push("/verification")}>학교 인증하기</button>}</div>;
+  return <div className="notice-card"><p>{message}</p>{message.includes("로그인") && <button className="text-button" onClick={() => router.push("/auth")}>로그인하기</button>}{message.includes("학교 인증") && <button className="text-button" onClick={() => router.push("/verification")}>학교 인증하기</button>}</div>;
 }
 
 function currentTarget(exploration: DailyExploration | null) {
@@ -354,7 +354,8 @@ function useProductionExploration() {
 }
 
 export function DailyArtifactHomeScreen() {
-  return isProductionPrototype ? <ProductionDailyArtifactHomeScreen /> : <DemoDailyArtifactHomeScreen />;
+  const dataSource = usePrototypeDataSource();
+  return dataSource.mode === "real" ? <ProductionDailyArtifactHomeScreen /> : <DemoDailyArtifactHomeScreen />;
 }
 
 function ProductionDailyArtifactHomeScreen() {
@@ -373,7 +374,8 @@ function ProductionDailyArtifactHomeScreen() {
 }
 
 export function DailyArtifactHuntScreen() {
-  return isProductionPrototype ? <ProductionDailyArtifactHuntScreen /> : <DemoDailyArtifactHuntScreen />;
+  const dataSource = usePrototypeDataSource();
+  return dataSource.mode === "real" ? <ProductionDailyArtifactHuntScreen /> : <DemoDailyArtifactHuntScreen />;
 }
 
 function readCurrentLocation() {
@@ -424,7 +426,8 @@ function ProductionDailyArtifactHuntScreen() {
 }
 
 export function DailyArtifactQuizScreen() {
-  return isProductionPrototype ? <ProductionDailyArtifactQuizScreen /> : <DemoDailyArtifactQuizScreen />;
+  const dataSource = usePrototypeDataSource();
+  return dataSource.mode === "real" ? <ProductionDailyArtifactQuizScreen /> : <DemoDailyArtifactQuizScreen />;
 }
 
 function ProductionDailyArtifactQuizScreen() {
@@ -459,7 +462,8 @@ function ProductionDailyArtifactQuizScreen() {
 }
 
 export function DailyArtifactResultScreen() {
-  return isProductionPrototype ? <ProductionDailyArtifactResultScreen /> : <DemoDailyArtifactResultScreen />;
+  const dataSource = usePrototypeDataSource();
+  return dataSource.mode === "real" ? <ProductionDailyArtifactResultScreen /> : <DemoDailyArtifactResultScreen />;
 }
 
 function ProductionDailyArtifactResultScreen() {
@@ -472,7 +476,8 @@ function ProductionDailyArtifactResultScreen() {
 }
 
 export function ArtifactCollectionScreen() {
-  if (isProductionPrototype) return <ProductionArtifactCollectionScreen />;
+  const dataSource = usePrototypeDataSource();
+  if (dataSource.mode === "real") return <ProductionArtifactCollectionScreen />;
   return <DemoArtifactCollectionScreen />;
 }
 

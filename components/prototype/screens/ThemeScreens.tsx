@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { createFetchRequestAdapter, createHomeThemeReviewRepository, FeatureApiError, type FeatureLocale, type HomeThemeReviewRepository, type PublicTheme, type ThemeListOptions } from "@/lib/features/homeThemeReviewRepository";
+import { createHomeThemeReviewRepository, FeatureApiError, type FeatureLocale, type HomeThemeReviewRepository, type PublicTheme, type ThemeListOptions } from "@/lib/features/homeThemeReviewRepository";
+import { useApiFoundation } from "../ApiFoundationProvider";
 import { Tag } from "../ui";
 
 type ThemeScreenProps = { repository?: HomeThemeReviewRepository; locale?: FeatureLocale };
@@ -33,7 +34,8 @@ function ThemeCard({ theme, onOpen }: { theme: PublicTheme; onOpen: () => void }
 
 export function ThemeListScreen({ repository, locale = detectedLocale() }: ThemeScreenProps) {
   const router = useRouter();
-  const api = useMemo(() => repository ?? createHomeThemeReviewRepository(createFetchRequestAdapter()), [repository]);
+  const { client } = useApiFoundation();
+  const api = useMemo(() => repository ?? createHomeThemeReviewRepository(client), [client, repository]);
   const [themes, setThemes] = useState<PublicTheme[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [bookmarksOnly, setBookmarksOnly] = useState(false);
@@ -58,7 +60,8 @@ export function ThemeListScreen({ repository, locale = detectedLocale() }: Theme
 export function ThemeDetailScreen({ repository, locale = detectedLocale() }: ThemeScreenProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const api = useMemo(() => repository ?? createHomeThemeReviewRepository(createFetchRequestAdapter()), [repository]);
+  const { client } = useApiFoundation();
+  const api = useMemo(() => repository ?? createHomeThemeReviewRepository(client), [client, repository]);
   const themeId = pathname.split("/")[2] ?? "";
   const [theme, setTheme] = useState<PublicTheme | null>(null);
   const [message, setMessage] = useState<string | null>(null);

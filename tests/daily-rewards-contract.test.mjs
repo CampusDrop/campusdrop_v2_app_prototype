@@ -43,17 +43,28 @@ test("daily and rewards use the shared authenticated API client rather than a se
   assert.match(provider, /setDailyRewardsTransport\(client\)/);
 });
 
-test("production screens isolate fixture content behind the explicit demo branch", async () => {
+test("real API mode isolates fixture content and routes game deep links to an unavailable screen", async () => {
   const dailyScreen = await source("components/prototype/screens/DailyArtifactScreens.tsx");
   const rewardsScreen = await source("components/prototype/screens/ResultRewardScreens.tsx");
+  const router = await source("components/prototype/PrototypeRouter.tsx");
 
-  assert.match(dailyScreen, /process\.env\.NODE_ENV === "production"/);
+  assert.match(dailyScreen, /usePrototypeDataSource/);
+  assert.match(dailyScreen, /dataSource\.mode === "real" \? <ProductionDailyArtifactHomeScreen/);
+  assert.doesNotMatch(dailyScreen, /NEXT_PUBLIC_PROTOTYPE_MODE|process\.env\.NODE_ENV/);
   assert.match(dailyScreen, /ProductionDailyArtifactHuntScreen/);
   assert.match(dailyScreen, /target\.quizOptions/);
   assert.match(dailyScreen, /currentTarget\(refreshed\)\?\.validation\.arrivalVerified/);
+  assert.match(rewardsScreen, /usePrototypeDataSource/);
+  assert.match(rewardsScreen, /dataSource\.mode === "real" \? <ProductionRewardListScreen/);
+  assert.doesNotMatch(rewardsScreen, /NEXT_PUBLIC_PROTOTYPE_MODE|process\.env\.NODE_ENV/);
   assert.match(rewardsScreen, /ProductionRewardDetailScreen/);
   assert.match(rewardsScreen, /detail\.status !== "AVAILABLE" \|\| !detail\.pin/);
+  assert.match(dailyScreen, /status === 401.*로그인이 필요해요/);
+  assert.match(rewardsScreen, /status === 401.*로그인이 필요해요/);
   assert.match(rewardsScreen, /status === 403/);
   assert.match(rewardsScreen, /status === 422/);
   assert.match(rewardsScreen, /status === 410/);
+  assert.match(router, /const gameUnavailable = dataSource\.mode === "real" && \/\^\\\/play/);
+  assert.match(router, /<GameUnavailableScreen \/>/);
+  assert.doesNotMatch(router, /path\.endsWith\("\/location"\)/);
 });

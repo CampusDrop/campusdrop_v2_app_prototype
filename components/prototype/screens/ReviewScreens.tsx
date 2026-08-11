@@ -3,7 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { createFetchRequestAdapter, createHomeThemeReviewRepository, FeatureApiError, type HomeThemeReviewRepository, type ThemeReview } from "@/lib/features/homeThemeReviewRepository";
+import { createHomeThemeReviewRepository, FeatureApiError, type HomeThemeReviewRepository, type ThemeReview } from "@/lib/features/homeThemeReviewRepository";
+import { useApiFoundation } from "../ApiFoundationProvider";
 import { Tag } from "../ui";
 
 type ReviewScreenProps = { repository?: HomeThemeReviewRepository };
@@ -29,7 +30,8 @@ function ReviewCard({ review }: { review: ThemeReview }) {
 export function ReviewListScreen({ repository }: ReviewScreenProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const api = useMemo(() => repository ?? createHomeThemeReviewRepository(createFetchRequestAdapter()), [repository]);
+  const { client } = useApiFoundation();
+  const api = useMemo(() => repository ?? createHomeThemeReviewRepository(client), [client, repository]);
   const themeId = themeIdFromPath(pathname);
   const [reviews, setReviews] = useState<ThemeReview[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +51,8 @@ export function ReviewListScreen({ repository }: ReviewScreenProps) {
 export function ReviewWriteScreen({ repository }: ReviewScreenProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const api = useMemo(() => repository ?? createHomeThemeReviewRepository(createFetchRequestAdapter()), [repository]);
+  const { client } = useApiFoundation();
+  const api = useMemo(() => repository ?? createHomeThemeReviewRepository(client), [client, repository]);
   const themeId = themeIdFromPath(pathname);
   const [rating, setRating] = useState(0);
   const [body, setBody] = useState("");

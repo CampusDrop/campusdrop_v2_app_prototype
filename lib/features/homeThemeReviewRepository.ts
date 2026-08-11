@@ -1,25 +1,11 @@
+import type { ApiClient, ApiRequest } from "@/lib/api/client";
+
 export type FeatureLocale = "ko" | "en" | "ja" | "zh-Hans" | "zh";
 export type CanonicalFeatureLocale = Exclude<FeatureLocale, "zh">;
 
 export function normalizeFeatureLocale(locale: FeatureLocale): CanonicalFeatureLocale {
   return locale === "zh" ? "zh-Hans" : locale;
 }
-
-export type FeatureRequest = {
-  method: "GET" | "POST" | "PUT";
-  path: string;
-  body?: unknown;
-};
-
-export type FeatureResponse<T> = { status: number; body: T };
-
-/**
- * The app's authenticated transport can be supplied here by the host app. This
- * feature intentionally does not know how access tokens are stored or refreshed.
- */
-export type FeatureRequestAdapter = {
-  request: <T>(request: FeatureRequest) => Promise<FeatureResponse<T>>;
-};
 
 export class FeatureApiError extends Error {
   constructor(public readonly status: number, message = "Request failed") {
@@ -28,7 +14,6 @@ export class FeatureApiError extends Error {
   }
 }
 
-type ApiEnvelope<T> = { success?: boolean; data?: T | null; error?: { message?: string } | null };
 type UnknownRecord = Record<string, unknown>;
 
 export type PublicTheme = {
@@ -112,12 +97,10 @@ function asBoolean(value: unknown): boolean {
   return value === true;
 }
 
-function unwrap<T>(response: FeatureResponse<ApiEnvelope<T>>): T {
-  const envelope = response.body ?? {};
-  if (response.status < 200 || response.status >= 300 || envelope.success === false || envelope.data == null) {
-    throw new FeatureApiError(response.status, envelope.error?.message);
-  }
-  return envelope.data;
+async function requestData<T>(client: ApiClient, request: ApiRequest): Promise<T> {
+  const response = await client.request<T>(request);
+  if (!response.ok) throw new FeatureApiError(response.error.status ?? 0, response.error.code ?? "Request failed");
+  return response.data;
 }
 
 function toPublicTheme(value: unknown): PublicTheme {
@@ -172,26 +155,15 @@ function toHomeSummary(value: unknown): HomeSummary {
   };
 }
 
-function query(path: string, values: Record<string, string | boolean | undefined>): string {
-  const params = new URLSearchParams();
-  Object.entries(values).forEach(([key, value]) => { if (value !== undefined && value !== "") params.set(key, String(value)); });
-  const encoded = params.toString();
-  return encoded ? `${path}?${encoded}` : path;
-}
-
-export function createHomeThemeReviewRepository(adapter: FeatureRequestAdapter): HomeThemeReviewRepository {
+export function createHomeThemeReviewRepository(client: ApiClient): HomeThemeReviewRepository {
   return {
-    async getHome(locale) { return toHomeSummary(unwrap(await adapter.request<ApiEnvelope<unknown>>({ method: "GET", path: query("/api/v1/me/home", { locale: normalizeFeatureLocale(locale) }) }))); },
-    async listThemes(options) { const data = unwrap(await adapter.request<ApiEnvelope<unknown>>({ method: "GET", path: query("/api/v1/themes", { ...options, locale: normalizeFeatureLocale(options.locale) }) })); return Array.isArray(data) ? data.map(toPublicTheme) : []; },
-    async getTheme(themeId, locale) { return toPublicTheme(unwrap(await adapter.request<ApiEnvelope<unknown>>({ method: "GET", path: query(`/api/v1/themes/${encodeURIComponent(themeId)}`, { locale: normalizeFeatureLocale(locale) }) }))); },
-    async setLike(themeId, enabled) { const data = asRecord(unwrap(await adapter.request<ApiEnvelope<unknown>>({ method: "PUT", path: `/api/v1/themes/${encodeURIComponent(themeId)}/like`, body: { enabled } }))); return { enabled: asBoolean(data.enabled), likeCount: typeof data.likeCount === "number" ? data.likeCount : null }; },
-    async setBookmark(themeId, enabled) { const data = asRecord(unwrap(await adapter.request<ApiEnvelope<unknown>>({ method: "PUT", path: `/api/v1/themes/${encodeURIComponent(themeId)}/bookmark`, body: { enabled } }))); return { enabled: asBoolean(data.enabled) }; },
-    async listBookmarks(locale) { const data = unwrap(await adapter.request<ApiEnvelope<unknown>>({ method: "GET", path: query("/api/v1/themes/bookmarks", { locale: normalizeFeatureLocale(locale) }) })); return Array.isArray(data) ? data.map(toPublicTheme) : []; },
-    async listReviews(themeId) { const data = unwrap(await adapter.request<ApiEnvelope<unknown>>({ method: "GET", path: `/api/v1/community/themes/${encodeURIComponent(themeId)}/reviews` })); return Array.isArray(data) ? data.map(toReview) : []; },
-    async createReview(themeId, review) { const data = unwrap(await adapter.request<ApiEnvelope<unknown>>({ method: "POST", path: `/api/v1/community/themes/${encodeURIComponent(themeId)}/reviews`, body: review })); return data ? toReview(data) : null; },
+    async getHome(locale) { return toHomeSummary(await requestData<unknown>(client, { method: "GET", path: "/api/v1/me/home", query: { locale: normalizeFeatureLocale(locale) } })); },
+    async listThemes(options) { const data = await requestData<unknown>(client, { method: "GET", path: "/api/v1/themes", query: { ...options, locale: normalizeFeatureLocale(options.locale) } }); return Array.isArray(data) ? data.map(toPublicTheme) : []; },
+    async getTheme(themeId, locale) { return toPublicTheme(await requestData<unknown>(client, { method: "GET", path: `/api/v1/themes/${encodeURIComponent(themeId)}`, query: { locale: normalizeFeatureLocale(locale) } })); },
+    async setLike(themeId, enabled) { const data = asRecord(await requestData<unknown>(client, { method: "PUT", path: `/api/v1/themes/${encodeURIComponent(themeId)}/like`, body: { enabled } })); return { enabled: asBoolean(data.enabled), likeCount: typeof data.likeCount === "number" ? data.likeCount : null }; },
+    async setBookmark(themeId, enabled) { const data = asRecord(await requestData<unknown>(client, { method: "PUT", path: `/api/v1/themes/${encodeURIComponent(themeId)}/bookmark`, body: { enabled } })); return { enabled: asBoolean(data.enabled) }; },
+    async listBookmarks(locale) { const data = await requestData<unknown>(client, { method: "GET", path: "/api/v1/themes/bookmarks", query: { locale: normalizeFeatureLocale(locale) } }); return Array.isArray(data) ? data.map(toPublicTheme) : []; },
+    async listReviews(themeId) { const data = await requestData<unknown>(client, { method: "GET", path: `/api/v1/community/themes/${encodeURIComponent(themeId)}/reviews` }); return Array.isArray(data) ? data.map(toReview) : []; },
+    async createReview(themeId, review) { const data = await requestData<unknown>(client, { method: "POST", path: `/api/v1/community/themes/${encodeURIComponent(themeId)}/reviews`, body: review }); return data ? toReview(data) : null; },
   };
-}
-
-export function createFetchRequestAdapter(fetcher: typeof fetch = fetch): FeatureRequestAdapter {
-  return { async request<T>({ method, path, body }) { const response = await fetcher(path, { method, credentials: "include", headers: body === undefined ? undefined : { "content-type": "application/json" }, body: body === undefined ? undefined : JSON.stringify(body) }); let parsed: T; try { parsed = await response.json() as T; } catch { parsed = {} as T; } return { status: response.status, body: parsed }; } };
 }
