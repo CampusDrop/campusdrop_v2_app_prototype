@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { access, readFile, readdir } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 
 const templateRoot = new URL("../", import.meta.url);
@@ -54,7 +54,7 @@ test("keeps the production app and client-only state wiring in place", async () 
   assert.doesNotMatch(provider, /useEffect/);
   assert.match(profile, /from "next\/image"/);
   assert.match(profile, /<Image[^>]*unoptimized/);
-  assert.deepEqual(await readdir(previewRoot), []);
+  await assert.rejects(access(previewRoot));
   await assert.rejects(access(new URL("public/_sites-preview", templateRoot)));
 });
 
@@ -95,21 +95,20 @@ test("wires the daily artifact hunt without revealing its ending condition", asy
   assert.match(resultScreen, /열리지 않았던 문/);
 });
 
-test("ranks escape themes from reviews and likes on the home screen", async () => {
-  const [rankings, home, themeDetail, provider] = await Promise.all([
-    readFile(new URL("../lib/prototype/rankings.ts", import.meta.url), "utf8"),
+test("loads public rankings and personal preferences through the production feature contract", async () => {
+  const [home, themeDetail, reviews, repository] = await Promise.all([
     readFile(new URL("../components/prototype/screens/HomeScreen.tsx", import.meta.url), "utf8"),
     readFile(new URL("../components/prototype/screens/ThemeScreens.tsx", import.meta.url), "utf8"),
-    readFile(new URL("../components/prototype/DemoProvider.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../components/prototype/screens/ReviewScreens.tsx", import.meta.url), "utf8"),
+    readFile(new URL("../lib/features/homeThemeReviewRepository.ts", import.meta.url), "utf8"),
   ]);
 
-  assert.match(rankings, /RATING_WEIGHT = 60/);
-  assert.match(rankings, /REVIEW_COUNT_WEIGHT = 15/);
-  assert.match(rankings, /LIKE_WEIGHT = 25/);
-  assert.match(rankings, /\[\.\.\.userReviews, \.\.\.themeReviews\]/);
-  assert.match(home, /지금 인기 있는 방탈출/);
-  assert.match(home, /getThemeRankings\(state\.reviews, state\.likedThemeIds\)/);
-  assert.match(themeDetail, /aria-pressed=\{liked\}/);
-  assert.match(themeDetail, /likedThemeIds:/);
-  assert.match(provider, /likedThemeIds: \[\]/);
+  assert.match(home, /api\.getHome\(locale\)/);
+  assert.match(repository, /\/api\/v1\/me\/home/);
+  assert.match(repository, /\/api\/v1\/themes\/\$\{encodeURIComponent\(themeId\)\}\/like/);
+  assert.match(repository, /\/api\/v1\/themes\/\$\{encodeURIComponent\(themeId\)\}\/bookmark/);
+  assert.match(themeDetail, /aria-pressed=\{theme\.likedByMe\}/);
+  assert.match(reviews, /spoilerProtected/);
+  assert.doesNotMatch(home, /getThemeRankings|likedThemeIds|themeReviews/);
+  assert.doesNotMatch(themeDetail, /themeReviews|likedThemeIds|route-preview/);
 });
