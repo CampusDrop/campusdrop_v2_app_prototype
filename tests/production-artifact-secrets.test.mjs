@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdir, readFile } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
@@ -38,11 +38,27 @@ async function scan(directory) {
   }
 }
 
+async function pagesArtifactDirectory() {
+  const directory = fileURLToPath(new URL("../gh-pages", import.meta.url));
+  let details;
+
+  try {
+    details = await stat(directory);
+  } catch (error) {
+    assert.fail(`Expected Pages build artifact directory does not exist: ${directory} (${error.message})`);
+  }
+
+  assert.ok(details.isDirectory(), `Expected Pages build artifact path to be a directory: ${directory}`);
+  return directory;
+}
+
 test("production source and artifact exclude demo location, answer, and redemption secrets", async () => {
+  const artifactDirectory = await pagesArtifactDirectory();
+
   await Promise.all([
     scan(fileURLToPath(new URL("../app", import.meta.url))),
     scan(fileURLToPath(new URL("../components", import.meta.url))),
     scan(fileURLToPath(new URL("../lib", import.meta.url))),
-    scan(fileURLToPath(new URL("../dist", import.meta.url))),
+    scan(artifactDirectory),
   ]);
 });
