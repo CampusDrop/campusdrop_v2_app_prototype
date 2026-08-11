@@ -1,0 +1,37 @@
+"use client";
+
+import { createContext, useContext, useState, type ReactNode } from "react";
+import { createApiClient } from "@/lib/api/client";
+import { getApiConfig } from "@/lib/api/config";
+import { createPrototypeDataSource, type PrototypeDataSource } from "@/lib/api/data-source";
+import { createMemoryTokenStore, type TokenStore } from "@/lib/api/session";
+
+type ApiFoundationContextValue = {
+  dataSource: PrototypeDataSource;
+  tokenStore: TokenStore;
+};
+
+const ApiFoundationContext = createContext<ApiFoundationContextValue | null>(null);
+
+export function ApiFoundationProvider({ children }: { children: ReactNode }) {
+  const [value] = useState<ApiFoundationContextValue>(() => {
+    const config = getApiConfig();
+    const tokenStore = createMemoryTokenStore();
+    const client = createApiClient(config, tokenStore);
+    return { dataSource: createPrototypeDataSource(config.mode, client), tokenStore };
+  });
+
+  return <ApiFoundationContext.Provider value={value}>{children}</ApiFoundationContext.Provider>;
+}
+
+export function usePrototypeDataSource() {
+  const context = useContext(ApiFoundationContext);
+  if (!context) throw new Error("usePrototypeDataSource must be used inside ApiFoundationProvider.");
+  return context.dataSource;
+}
+
+export function useMemoryTokenStore() {
+  const context = useContext(ApiFoundationContext);
+  if (!context) throw new Error("useMemoryTokenStore must be used inside ApiFoundationProvider.");
+  return context.tokenStore;
+}

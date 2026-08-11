@@ -10,6 +10,8 @@ export default defineConfig(({ mode }) => {
     process.env.NEXT_PUBLIC_KAKAO_MAP_APP_KEY ??
     env.NEXT_PUBLIC_KAKAO_MAP_APP_KEY ??
     "";
+  const apiMode = process.env.NEXT_PUBLIC_API_MODE ?? env.NEXT_PUBLIC_API_MODE ?? "demo";
+  const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL ?? env.NEXT_PUBLIC_API_BASE_URL ?? "";
 
   return {
     root: fileURLToPath(new URL("./github-pages", import.meta.url)),
@@ -17,6 +19,8 @@ export default defineConfig(({ mode }) => {
     publicDir: fileURLToPath(new URL("./public", import.meta.url)),
     define: {
       "process.env.NEXT_PUBLIC_KAKAO_MAP_APP_KEY": JSON.stringify(kakaoMapsAppKey),
+      "process.env.NEXT_PUBLIC_API_MODE": JSON.stringify(apiMode),
+      "process.env.NEXT_PUBLIC_API_BASE_URL": JSON.stringify(apiBaseUrl),
     },
     plugins: [react()],
     resolve: {
